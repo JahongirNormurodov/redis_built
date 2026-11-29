@@ -13,14 +13,7 @@ from collections import  namedtuple
 from io import BytesIO
 from socket import error as socket_error
 
-from protocol_handler import ProtocolHandler
-class CommandError(Exception):
-    pass
-
-class Disconnect(Exception):
-    pass
-
-Error = namedtuple('Error', ['code', 'message'])
+from protocol_handler import ProtocolHandler, CommandError, Disconnect, Error
 
 class Server(object):
     def __init__(self, host='127.0.0.1', port=31337, max_clients=64):
@@ -66,6 +59,7 @@ class Server(object):
             self._protocol.write_response(socket_file, resp)
 
     def run(self):
+        logger.info('Server listening on %s:%s', self._server.server_host, self._server.server_port)
         self._server.serve_forever()
 
     def get_response(self, data):
@@ -108,7 +102,7 @@ class Server(object):
         return [self._kv.get(key) for key in keys]
 
     def mset(self, *items):
-        data = zip(items[::2], items[1::2])
+        data = list(zip(items[::2], items[1::2]))
         for key, value in data:
             self._kv[key] = value
         return len(data)
